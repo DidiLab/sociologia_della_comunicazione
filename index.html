@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcard — Sociologie della comunicazione</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #f0f7f4;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+
+  h1 { color: #1a3a2a; font-size: 22px; font-weight: 900; text-align: center; margin-bottom: 4px; }
+  .subtitle { color: #7aaa8a; font-size: 13px; text-align: center; margin-bottom: 18px; }
+
+  .chapter-select {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center; max-width: 760px; margin-bottom: 22px;
+  }
+  .ch-btn {
+    background: #d4ebe0; color: #1a5a35;
+    border: none; border-radius: 24px; padding: 8px 16px;
+    font-size: 13px; font-family: 'Nunito', sans-serif;
+    font-weight: 800; cursor: pointer; transition: all 0.2s;
+  }
+  .ch-btn:hover { background: #b8ddc8; }
+  .ch-btn.active { background: #2a7a50; color: white; }
+
+  .progress-wrap {
+    width: 100%; max-width: 560px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .progress-bar { flex:1; height:8px; background:#c8e6d4; border-radius:10px; overflow:hidden; }
+  .progress-fill { height:100%; background:#2a7a50; border-radius:10px; transition:width 0.3s; }
+  .progress-text { color:#2a7a50; font-size:14px; font-weight:800; white-space:nowrap; }
+
+  .chapter-title {
+    color:#2a7a50; font-size:13px; font-weight:800;
+    text-align:center; margin-bottom:10px;
+    letter-spacing:1px; text-transform:uppercase;
+  }
+
+  .card-wrap {
+    width:100%; max-width:560px; height:300px;
+    perspective:1000px; cursor:pointer; margin-bottom:22px;
+  }
+  .card-inner {
+    width:100%; height:100%; position:relative;
+    transform-style:preserve-3d;
+    transition:transform 0.55s cubic-bezier(0.4,0,0.2,1);
+  }
+  .card-inner.flipped { transform:rotateY(180deg); }
+
+  .card-front, .card-back {
+    position:absolute; width:100%; height:100%;
+    border-radius:20px; backface-visibility:hidden;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    padding:32px 38px; text-align:center;
+  }
+  .card-front {
+    background: #fffdf5;
+    border: 3px solid #f0c040;
+    box-shadow: 0 6px 24px rgba(0,80,40,0.10);
+  }
+  .card-back {
+    background: #f0faf5;
+    border: 3px solid #2a7a50;
+    box-shadow: 0 6px 24px rgba(0,80,40,0.10);
+    transform: rotateY(180deg);
+  }
+
+  .card-label { font-size:11px; font-weight:800; letter-spacing:2px; text-transform:uppercase; margin-bottom:16px; }
+  .card-front .card-label { color:#c89000; opacity:0.7; }
+  .card-back  .card-label { color:#2a7a50; }
+
+  .card-front .card-text { font-size:20px; font-weight:800; color:#1a2a1a; line-height:1.45; }
+  .card-back  .card-text { font-size:17px; font-weight:600; color:#0d2a1a; line-height:1.6; }
+
+  .card-hint { position:absolute; bottom:16px; font-size:12px; font-weight:700; opacity:0.35; color:#1a2a1a; }
+
+  .controls { display:flex; gap:12px; margin-bottom:28px; }
+  .btn {
+    padding:13px 30px; border:none; border-radius:14px;
+    font-family:'Nunito',sans-serif; font-size:16px; font-weight:800;
+    cursor:pointer; transition:all 0.2s;
+  }
+  .btn-prev { background:#d4ebe0; color:#1a5a35; }
+  .btn-prev:hover { background:#b8ddc8; }
+  .btn-next { background:#2a7a50; color:white; }
+  .btn-next:hover { background:#1e5c3a; }
+  .btn-shuffle { background:#e8f5ec; color:#2a7a50; font-size:13px; }
+  .btn-shuffle:hover { background:#d4ebe0; }
+</style>
+</head>
+<body>
+
+<h1>📗 Flashcard — Sociologie della Comunicazione</h1>
+<div class="subtitle">Abruzzese & Mancini — Laterza 2007 · Clicca la carta per vedere la risposta</div>
+
+<div class="chapter-select" id="chapterSelect"></div>
+<div class="chapter-title" id="chapterTitle"></div>
+
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-text" id="progressText"></div>
+</div>
+
+<div class="card-wrap" onclick="flipCard()">
+  <div class="card-inner" id="cardInner">
+    <div class="card-front">
+      <div class="card-label">❓ Domanda</div>
+      <div class="card-text" id="cardQuestion"></div>
+      <div class="card-hint">👆 Clicca per vedere la risposta</div>
+    </div>
+    <div class="card-back">
+      <div class="card-label">✅ Risposta</div>
+      <div class="card-text" id="cardAnswer"></div>
+      <div class="card-hint">👆 Clicca per girare</div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn btn-prev" onclick="prevCard()">← Indietro</button>
+  <button class="btn btn-shuffle" onclick="shuffleCards()">🔀 Mescola</button>
+  <button class="btn btn-next" onclick="nextCard()">Avanti →</button>
+</div>
+
+<script>
+const allCards = {
+
+"01 — Introduzione": [
+  ["Qual è la caratteristica principale di questo manuale?", "Unisce storia e teorie dei media in un unico racconto. Invece di studiarle separatamente, spiega la storia dei media attraverso le parole degli studiosi che l'hanno vissuta e interpretata."],
+  ["Cos'è il metodo genealogico?", "Invece di elencare i media in ordine cronologico, si risale sempre alle radici di ogni cambiamento per capire perché è nato. Come cercare le origini di una parola nel dizionario etimologico."],
+  ["Cosa dice Roger Silverstone sui media?", "I media non sono solo strumenti tecnici. Sono parti del tessuto generale dell'esperienza: fanno parte della vita delle persone quanto la famiglia, il lavoro e la città."],
+  ["Cos'è un evento catastrofico in questo libro?", "Un cambiamento così radicale da trasformare completamente la società e aprire una nuova epoca. Non è necessariamente negativo: può essere anche una grande innovazione come la stampa o internet."],
+  ["Cos'è il linguaggio simbolico secondo Bataille?", "La capacità di rappresentare la realtà attraverso immagini, parole e simboli condivisi. Nasce nelle grotte di Lascaux 15.000 anni fa: il momento in cui l'essere umano smette di guardare il mondo solo per sopravvivere e comincia a rappresentarlo."],
+  ["Cosa ha scoperto Bataille nelle grotte di Lascaux?", "Che 15.000 anni fa l'essere umano ha fatto un salto decisivo: ha smesso di pensare solo in modo strumentale (cacciare, sopravvivere) e ha cominciato a rappresentare il mondo con immagini. Lì nasce la comunicazione vera e propria."],
+  ["Cosa dice Walter Ong sulla scrittura?", "L'essere umano esiste da 50.000 anni ma la scrittura è arrivata solo 3.500 anni fa. Prima di allora tutto era affidato alla voce e alla memoria orale. La morte di una persona poteva cancellare per sempre un racconto o una conoscenza."],
+  ["Cos'è la fissazione secondo Thompson?", "Con la scrittura, il messaggio viene fissato su un supporto fisico e può sopravvivere alla persona che lo ha prodotto. Per la prima volta si può comunicare senza essere fisicamente presenti."],
+  ["Cos'è la disaggregazione spazio-temporale (Giddens)?", "La capacità di comunicare indipendentemente dalla presenza fisica. Con la scrittura (e poi la moneta) si possono scambiare idee e beni a distanza. È il primo passo verso la modernità e culmina con internet."],
+  ["Cosa ha scoperto Jack Goody sulla scrittura?", "La scrittura non ha solo conservato il passato: ha organizzato il presente. Le liste, i calendari, gli inventari diventano possibili solo con la scrittura. La società diventa più strutturata, gerarchizzata e stabile."],
+  ["Cos'è la standardizzazione secondo Eisenstein?", "La stampa di Gutenberg produce copie identiche di uno stesso testo, eliminando gli errori degli amanuensi. Per la prima volta tutti leggono la stessa versione di un libro. Questo accelera la scienza e la diffusione del sapere."],
+  ["Come Lutero ha usato la stampa?", "Lutero ha capito subito che la stampa era uno strumento straordinario per diffondere le sue idee. Il suo pamphlet vendette 4.000 copie in tre settimane. Senza la stampa, la Riforma protestante non sarebbe stata possibile."],
+  ["Cos'è la comunità immaginata secondo Anderson?", "Gli Stati moderni sono comunità di persone che non si conoscono ma si sentono unite da una lingua, una cultura e un immaginario comuni. Questa identità condivisa è stata costruita dai media, in particolare dai giornali."],
+  ["Cos'è il capitalismo a stampa (Anderson)?", "Il sistema in cui libri e giornali vengono prodotti e venduti come merci. Diffondendo una lingua nazionale e gli stessi valori, i giornali hanno costruito le identità collettive su cui nascono gli Stati moderni."],
+  ["Come Anderson descrive il rituale del giornale?", "Leggere il giornale ogni mattina è una cerimonia di massa silenziosa: milioni di persone leggono le stesse notizie nello stesso momento. Ognuno sa che migliaia di altri stanno facendo la stessa cosa. Questo crea senso di appartenenza senza contatto fisico."],
+],
+
+"02 — Epilogo: New media e società delle reti": [
+  ["I new media hanno distrutto i vecchi media?", "No. I new media non distruggono i vecchi: li rimediano. Netflix non ha ucciso il cinema: lo ha rimediato in digitale. YouTube non ha ucciso la TV: ne ha preso il formato e lo ha messo in rete. Vecchi e nuovi media si trasformano a vicenda."],
+  ["Cos'è la rimediazione (Bolter e Grusin)?", "Il processo per cui i new media incorporano e rielaborano i contenuti dei media precedenti. I media non si sostituiscono: si copiano e si trasformano. Ogni nuovo medium prende i contenuti di quello precedente e li reinventa."],
+  ["Quali sono le 3 grandi spinte che hanno cambiato i media?", "1) La crisi del generalismo: la TV per tutti cede il posto a contenuti per nicchie specifiche. 2) I media personali: cellulari e lettori MP3 rendono i media tascabili e individuali. 3) Internet: la trasformazione più grande, che connette tutti gli altri media."],
+  ["Cos'è il narrowcasting?", "Il contrario del broadcasting. Invece di trasmettere lo stesso contenuto a tutti, si producono contenuti per nicchie specifiche (canali tematici, podcast, feed personalizzati). Ogni persona riceve contenuti su misura per i propri interessi."],
+  ["Cos'è la network society di Manuel Castells?", "La società in rete: un'organizzazione sociale che si sposta da strutture verticali (gerarchie, burocrazie, eserciti) a reti orizzontali flessibili. La logica dominante non è più il comando dall'alto ma la connessione tra nodi."],
+  ["Quali sono i 5 pilastri della network society?", "1) L'informazione come materia prima. 2) La pervasività delle tecnologie. 3) La logica a rete. 4) La flessibilità (i confini tra lavoro e vita diventano fluidi). 5) La convergenza tecnologica (tutto tende a unirsi in un unico sistema digitale)."],
+  ["Cosa significa: 'The unit is the network' (Castells)?", "L'unità di misura del mondo è la rete. Come McLuhan aveva detto 'il medium è il messaggio', Castells dice che la rete non è solo uno strumento: è la struttura del mondo contemporaneo."],
+  ["Cos'è la virtualità reale (Castells)?", "La realtà è sempre stata virtuale perché la percepiamo attraverso simboli e rappresentazioni. Quello che cambia con internet non è la virtualità in sé, ma la sua intensità. Le esperienze online non sono meno reali di quelle offline: sono reali in modo diverso."],
+  ["Cos'è lo spazio dei flussi?", "Il mondo immateriale dove si muovono le élite globali, i mercati finanziari e le informazioni. Non ha confini geografici: chi è dentro ha accesso al potere e alle opportunità del mondo globalizzato."],
+  ["Cos'è lo spazio dei luoghi?", "Il mondo di chi è ancorato al territorio, alla tradizione e alla comunità locale. Chi vive qui è spesso escluso dallo spazio dei flussi e dai benefici della globalizzazione."],
+  ["Qual è la frase famosa di Castells sulla divisione sociale?", "Le élite sono cosmopolite, il popolo è locale. Chi ha potere si muove liberamente nel mondo dei flussi globali. Chi non ce l'ha rimane legato al territorio e rischia di essere escluso."],
+  ["Cos'è l'identità resistenziale?", "Più la globalizzazione avanza, più le identità locali si rafforzano. Chi si sente escluso dallo spazio dei flussi reagisce aggrappandosi alla propria comunità, religione o cultura. Il fondamentalismo, i nazionalismi e i movimenti no-global sono esempi di questa reazione."],
+  ["Cos'è il digital divide?", "La disuguaglianza tra chi ha accesso a internet e le competenze per usarla e chi ne è escluso. La rete non è uguale per tutti: riproduce e spesso amplifica le vecchie diseguaglianze sociali ed economiche."],
+],
+
+"03 — Europa e Stati Uniti a confronto": [
+  ["Qual è la distinzione fondamentale proposta da Lazarsfeld nel 1941?", "La distinzione tra ricerca amministrativa (tipica degli USA: studia i media per usarli meglio) e ricerca critica (tipica dell'Europa: vuole smascherare i meccanismi di potere nascosti dei media)."],
+  ["Cos'è la ricerca amministrativa?", "La ricerca sui media finanziata da aziende e istituzioni che vogliono usarli in modo più efficace. Si chiede: come funzionano i media? Come posso convincere più persone? Non si chiede se i media siano giusti o sbagliati."],
+  ["Cos'è la ricerca critica?", "La ricerca sui media che vuole smascherare chi li controlla e perché. Tipica della Scuola di Francoforte (Adorno, Horkheimer, Habermas). Si chiede: i media servono le persone o le manipolano?"],
+  ["Cos'è la Scuola di Francoforte?", "Un gruppo di studiosi tedeschi (Adorno, Horkheimer, Marcuse, Habermas) che hanno sviluppato una critica radicale dei media di massa. La loro tesi: i media servono a mantenere il potere nelle mani di pochi, distraendo le persone e impedendo il pensiero critico."],
+  ["Cosa intende Umberto Eco con Apocalittici e integrati?", "Gli apocalittici vedono i media di massa come una catastrofe culturale che appiattisce i gusti e impedisce il pensiero critico. Gli integrati li vedono come un'opportunità che porta la cultura a tutti. Eco non prende parti: entrambe le posizioni hanno ragione in parte."],
+  ["Qual è la differenza fondamentale tra media USA ed europei?", "In USA i media sono privati e commerciali: nascono per fare profitto vendendo pubblicità. In Europa nascono come servizio pubblico finanziato dallo Stato: il loro compito è informare, educare e intrattenere tutti i cittadini, non fare profitto."],
+  ["Perché in Europa i media sono diventati servizio pubblico?", "Per ragioni storiche e politiche: in Europa i governi hanno considerato i media troppo importanti per lasciarli al mercato. Dopo i regimi fascisti e nazisti che avevano usato i media come propaganda, i governi democratici volevano controllare che servissero i cittadini."],
+  ["Cos'è il servizio pubblico radiotelevisivo?", "Il modello europeo di media (come la RAI o la BBC) finanziati dallo Stato attraverso il canone con l'obiettivo di informare, educare e intrattenere tutti i cittadini, non di fare profitto."],
+  ["Come si è sviluppato il telegrafo diversamente in USA e in Europa?", "In Europa il telegrafo fu subito nazionalizzato dai governi per ragioni militari. In USA rimase nelle mani dei privati, dando vita alla Western Union. Questa scelta ha segnato per sempre il modo diverso in cui i due continenti gestiscono i media."],
+  ["Cos'è la lottizzazione RAI?", "I partiti politici italiani si sono spartiti il controllo dei canali RAI: Rai1 alla Democrazia Cristiana, Rai2 ai Socialisti, Rai3 ai Comunisti. Questo ha compromesso l'indipendenza dell'informazione pubblica in Italia."],
+  ["Cos'è il duopolio televisivo italiano?", "Negli anni Ottanta il monopolio RAI finisce con l'arrivo delle reti private di Berlusconi (Mediaset). RAI e Mediaset si spartiscono quasi tutto il mercato televisivo italiano, limitando la concorrenza e la pluralità dell'informazione."],
+  ["Qual è il rischio principale del servizio pubblico?", "Anche i media pubblici possono essere usati dalla politica. Il caso RAI dimostra che il confine tra servizio pubblico e strumento di propaganda politica è spesso sottile. Pubblico non significa automaticamente libero."],
+],
+
+};
+
+const chapters = Object.keys(allCards);
+let currentChapter = 0, currentDeck = [], currentIndex = 0, isFlipped = false;
+
+function buildChapterButtons() {
+  const wrap = document.getElementById('chapterSelect');
+  chapters.forEach((ch, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ch-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = ch;
+    btn.onclick = () => selectChapter(i);
+    wrap.appendChild(btn);
+  });
+}
+
+function selectChapter(i) {
+  currentChapter = i;
+  document.querySelectorAll('.ch-btn').forEach((b, j) => b.classList.toggle('active', j === i));
+  currentDeck = [...allCards[chapters[i]]];
+  currentIndex = 0; isFlipped = false; showCard();
+}
+
+function showCard() {
+  const card = currentDeck[currentIndex];
+  document.getElementById('cardQuestion').textContent = card[0];
+  document.getElementById('cardAnswer').textContent = card[1];
+  document.getElementById('chapterTitle').textContent = chapters[currentChapter];
+  const pct = Math.round(((currentIndex + 1) / currentDeck.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = (currentIndex + 1) + ' / ' + currentDeck.length;
+  isFlipped = false;
+  document.getElementById('cardInner').classList.remove('flipped');
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('cardInner').classList.toggle('flipped', isFlipped);
+}
+function nextCard() {
+  currentIndex = (currentIndex < currentDeck.length - 1) ? currentIndex + 1 : 0;
+  showCard();
+}
+function prevCard() {
+  currentIndex = (currentIndex > 0) ? currentIndex - 1 : currentDeck.length - 1;
+  showCard();
+}
+function shuffleCards() {
+  for (let i = currentDeck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [currentDeck[i], currentDeck[j]] = [currentDeck[j], currentDeck[i]];
+  }
+  currentIndex = 0; showCard();
+}
+
+buildChapterButtons();
+selectChapter(0);
+</script>
+</body>
+</html>
